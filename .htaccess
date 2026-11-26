@@ -7,7 +7,7 @@
 RedirectMatch 404 (^|/)(\.git|\.claude|database|config)(/|$)
 
 # Files that should never be downloaded.
-<FilesMatch "(^\.env.*|\.(sql|md|yml|yaml|log|bak|lock)$|^docker-compose\.yml$|^Dockerfile$)">
+<FilesMatch "(^\.env.*|.(sql|md|yml|yaml|log|bak|lock|zip|docx)$|^docker-compose\.yml$|^Dockerfile$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
