@@ -6,6 +6,10 @@
  * DELETE or MOVE this file outside the web root after first use.
  */
 
+// Local use only: answers 404 on a live server (see config/setup_guard.php).
+require_once __DIR__ . '/config/setup_guard.php';
+setup_guard();
+
 // ── Safety key — change or remove after use ────────────────────────────────
 $INIT_KEY = 'ptjo-init-2024';
 if (($_GET['key'] ?? '') !== $INIT_KEY) {
@@ -45,7 +49,7 @@ try {
         'hacker_applications','engagements','bounty_requests','service_offerings',
         'payment_methods','wallet_ledger_entries','wallets',
         'hacker_languages','hacker_tools','hacker_skills','certifications',
-        'hacker_profiles','customer_profiles','notifications','users',
+        'hacker_profiles','customer_profiles','notifications','contact_requests','users',
     ];
     foreach ($tables as $t) {
         $pdo->exec("DROP TABLE IF EXISTS `$t`");
@@ -311,6 +315,20 @@ CREATE TABLE notifications (
   CONSTRAINT fk_notifications_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE INDEX idx_notifications_user_read ON notifications(user_id, read_at);
+
+CREATE TABLE contact_requests (
+  id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+  full_name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  subject VARCHAR(255) NOT NULL,
+  message TEXT NOT NULL,
+  source_page VARCHAR(255),
+  status ENUM('new','reviewed','resolved') NOT NULL DEFAULT 'new',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE INDEX idx_contact_requests_email ON contact_requests(email);
+CREATE INDEX idx_contact_requests_status ON contact_requests(status);
 
 CREATE TABLE hacker_skills (
   hacker_id CHAR(36) NOT NULL,

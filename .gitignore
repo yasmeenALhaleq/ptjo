@@ -1,0 +1,23 @@
+# Secrets / local environment
+.env
+.env.*
+!.env.example
+config/*.local.php
+
+# Assistant local settings (they hold machine paths and old session cookies)
+.claude/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.swp
+
+# Database dumps and backups
+*.bak
+*.sql.gz
+
+# Files uploaded while running the site (the folders themselves are kept via .gitkeep)
+uploads/attachments/*
+!uploads/attachments/.gitkeep

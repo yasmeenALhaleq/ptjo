@@ -1,0 +1,21 @@
+# PTjo — Apache rules for the project root.
+# Applies on XAMPP and on any host that honours .htaccess (AllowOverride enabled).
+# Goal: never serve the repository, the SQL dumps, config or setup files over HTTP.
+
+# Git data, editor/assistant settings, config and database folders → 404.
+# (Matches at any depth so it also works when the site lives in a sub-folder.)
+RedirectMatch 404 (^|/)(\.git|\.claude|database|config)(/|$)
+
+# Files that should never be downloaded.
+<FilesMatch "(^\.env.*|\.(sql|md|yml|yaml|log|bak|lock)$|^docker-compose\.yml$|^Dockerfile$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# No directory listings.
+Options -Indexes

@@ -926,6 +926,7 @@
                     <li><a href="Resources/Blog.html" class="hover:text-teal-400 transition">Blog</a></li>
                     <li><a href="Resources/CaseStudies.html" class="hover:text-teal-400 transition">Case Studies</a></li>
                     <li><a href="Resources/Support.html" class="hover:text-teal-400 transition">Support</a></li>
+                    <li><a href="Resources/ContactUs.html" class="hover:text-teal-400 transition">Contact Us</a></li>
                 </ul>
             </div>
             <div>
@@ -1063,37 +1064,49 @@
     <script>
         function ptjoNavLogout() {
             fetch('api/auth/logout.php', {
-                method: 'POST', credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window._ptjoNavCSRF || '' },
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': window._ptjoNavCSRF || ''
+                },
                 body: '{}'
-            }).finally(function () { window.location.reload(); });
+            }).finally(function() {
+                window.location.reload();
+            });
         }
-        (function () {
-            fetch('api/auth/session.php', { credentials: 'same-origin' })
-                .then(function (r) { return r.json(); })
-                .then(function (data) {
+        (function() {
+            fetch('api/auth/session.php', {
+                    credentials: 'same-origin'
+                })
+                .then(function(r) {
+                    return r.json();
+                })
+                .then(function(data) {
                     if (!data || !data.ok) return;
                     window._ptjoNavCSRF = data.csrf;
                     var role = data.user && data.user.role;
-                    ['nav-login-btn','nav-signup-btn'].forEach(function(id){
-                        var el = document.getElementById(id); if (el) el.classList.add('hidden');
+                    ['nav-login-btn', 'nav-signup-btn'].forEach(function(id) {
+                        var el = document.getElementById(id);
+                        if (el) el.classList.add('hidden');
                     });
                     var pBtn = document.getElementById('nav-profile-btn');
                     if (pBtn) {
-                        pBtn.href = role === 'hacker'
-                            ? 'My_ProfileHacker/MyProfile.html'
-                            : (role === 'admin' ? 'AD_Page/AD.html' : 'My_ProfileCustomer/MyProfileC.html');
+                        pBtn.href = role === 'hacker' ?
+                            'My_ProfileHacker/MyProfile.html' :
+                            (role === 'admin' ? 'AD_Page/AD.html' : 'My_ProfileCustomer/MyProfileC.html');
                         pBtn.classList.remove('hidden');
                     }
                     var dBtn = document.getElementById('nav-dashboard-btn');
                     if (dBtn) {
-                        dBtn.href = role === 'hacker' ? 'Hacker_Dashboard/HackerDashboard.html' : 'Customer_Dashboard/Customer_Dashboard.html';
+                        dBtn.href = role === 'hacker' ? 'Hacker_Dashboard/HackerDashboard.html' :
+                            (role === 'admin' ? 'AD_Page/AD.html' : 'Customer_Dashboard/Customer_Dashboard.html');
                         dBtn.classList.remove('hidden');
                     }
                     var lBtn = document.getElementById('nav-logout-btn');
                     if (lBtn) lBtn.classList.remove('hidden');
                 })
-                .catch(function () {});
+                .catch(function() {});
         })();
     </script>
     <script src="assets/lang.js"></script>

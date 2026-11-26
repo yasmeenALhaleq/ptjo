@@ -5,6 +5,10 @@
  * DELETE after use.
  */
 
+// Local use only: answers 404 on a live server (see config/setup_guard.php).
+require_once __DIR__ . '/config/setup_guard.php';
+setup_guard();
+
 // Safety key
 if (($_GET['key'] ?? '') !== 'ptjo_test_2024') {
     die(json_encode(['error' => 'Missing key. Add ?key=ptjo_test_2024 to URL.']));

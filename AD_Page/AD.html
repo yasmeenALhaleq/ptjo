@@ -3,86 +3,789 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PTjo — Admin</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <title>PTjo — Admin Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <style type="text/tailwindcss">
+        @layer base {
+            body { @apply bg-gray-900 text-gray-200 font-sans; }
+        }
+        @layer components {
+            .card      { @apply bg-gray-800/70 border border-gray-700 rounded-2xl; }
+            .btn       { @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 disabled:opacity-50 disabled:cursor-not-allowed; }
+            .btn-primary { @apply bg-teal-600 hover:bg-teal-500 text-white; }
+            .btn-ghost { @apply bg-gray-700 hover:bg-gray-600 text-gray-100 border border-gray-600; }
+            .btn-danger { @apply bg-red-600 hover:bg-red-500 text-white; }
+            .btn-sm    { @apply px-2.5 py-1.5 text-xs; }
+            .input     { @apply px-3 py-2 text-sm rounded-xl bg-gray-900 border border-gray-600 text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500; }
+            .th        { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-400 whitespace-nowrap; }
+            .td        { @apply px-4 py-3 align-middle; }
+            .pill      { @apply inline-block px-2 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap; }
+            .link-btn  { @apply text-left font-semibold text-gray-100 hover:text-teal-300 hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded; }
+            .nav-link  { @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-gray-700/70 hover:text-white whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400; }
+            .nav-link[aria-current="page"] { @apply bg-teal-600/20 text-teal-300; }
+        }
+    </style>
     <style>
-        body { background: #0f1117; color: #e5e7eb; font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #111827; }
+        ::-webkit-scrollbar-thumb { background: #0d9488; border-radius: 10px; }
+        .modal-backdrop { background: rgba(3, 7, 18, .72); }
+        .clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        @media (prefers-reduced-motion: reduce) { .animate-spin { animation: none; } * { transition: none !important; } }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center gap-8 p-8">
+<body>
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] btn btn-primary">Skip to content</a>
+<noscript><p class="p-6 text-center text-red-400">The admin dashboard needs JavaScript.</p></noscript>
 
-    <div class="text-center">
-        <div class="text-teal-400 text-6xl mb-4"><i class="fas fa-shield-halved"></i></div>
-        <h1 class="text-3xl font-bold text-white mb-2">PTjo Admin Panel</h1>
-        <p class="text-gray-400 text-sm">Platform administration &amp; oversight</p>
-    </div>
+<div class="md:flex min-h-screen">
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-3xl">
-        <a href="../Customer_Dashboard/Customer_Dashboard.html"
-           class="flex flex-col items-center gap-3 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-2xl p-6 transition-all duration-200 hover:scale-105">
-            <i class="fas fa-users text-3xl text-blue-400"></i>
-            <span class="font-semibold text-white">Customers</span>
-            <span class="text-xs text-gray-400">View customer dashboard</span>
-        </a>
-        <a href="../Hacker_Dashboard/HackerDashboard.html"
-           class="flex flex-col items-center gap-3 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-2xl p-6 transition-all duration-200 hover:scale-105">
-            <i class="fas fa-user-secret text-3xl text-teal-400"></i>
-            <span class="font-semibold text-white">Hackers</span>
-            <span class="text-xs text-gray-400">View hacker dashboard</span>
-        </a>
-        <a href="../LogIn/Login.html"
-           class="flex flex-col items-center gap-3 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-2xl p-6 transition-all duration-200 hover:scale-105">
-            <i class="fas fa-right-to-bracket text-3xl text-yellow-400"></i>
-            <span class="font-semibold text-white">Login</span>
-            <span class="text-xs text-gray-400">Go to login page</span>
-        </a>
-    </div>
-
-    <div id="admin-stats" class="w-full max-w-3xl bg-gray-800 border border-gray-700 rounded-2xl p-6">
-        <h2 class="text-white font-bold text-lg mb-4 flex items-center gap-2">
-            <i class="fas fa-chart-bar text-teal-400"></i> Quick Stats
-        </h2>
-        <div id="stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-            <div class="animate-pulse bg-gray-700 rounded-xl p-4 h-16"></div>
-            <div class="animate-pulse bg-gray-700 rounded-xl p-4 h-16"></div>
-            <div class="animate-pulse bg-gray-700 rounded-xl p-4 h-16"></div>
-            <div class="animate-pulse bg-gray-700 rounded-xl p-4 h-16"></div>
+    <!-- ── Sidebar ── -->
+    <aside class="md:w-64 md:shrink-0 md:h-screen md:sticky md:top-0 bg-gray-800 border-b md:border-b-0 md:border-r border-gray-700 flex flex-col">
+        <div class="flex items-center justify-between gap-3 px-4 py-4 md:py-5">
+            <a href="../index.html" class="text-2xl font-extrabold text-teal-400 tracking-wider" title="Back to the public site">PTjo</a>
+            <span class="pill bg-teal-600/20 text-teal-300 border-teal-600/40"><i class="fas fa-shield-halved mr-1" aria-hidden="true"></i>Admin</span>
         </div>
-    </div>
+        <nav aria-label="Admin sections" class="px-3 pb-3 md:flex-1 md:overflow-y-auto">
+            <ul id="nav" class="flex md:flex-col gap-1 overflow-x-auto"></ul>
+        </nav>
+        <div class="hidden md:block px-4 py-4 border-t border-gray-700 text-sm">
+            <p class="text-xs text-gray-500">Signed in as</p>
+            <p id="me-email" class="font-semibold text-gray-200 truncate" title=""></p>
+            <div class="mt-3 flex gap-2">
+                <a href="../index.html" class="btn btn-ghost btn-sm flex-1"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Site</a>
+                <button type="button" data-action="logout" class="btn btn-ghost btn-sm flex-1"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> Log out</button>
+            </div>
+        </div>
+    </aside>
 
-    <button onclick="doLogout()"
-        class="text-gray-400 hover:text-red-400 text-sm flex items-center gap-2 transition">
-        <i class="fas fa-right-from-bracket"></i> Log Out
-    </button>
+    <!-- ── Main ── -->
+    <main id="main" tabindex="-1" class="flex-1 min-w-0 focus:outline-none">
+        <header class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-8 py-5 border-b border-gray-800">
+            <div>
+                <h1 id="page-title" class="text-2xl font-bold text-white">Overview</h1>
+                <p id="page-sub" class="text-sm text-gray-400">Platform administration &amp; oversight</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" data-action="refresh" class="btn btn-ghost"><i class="fas fa-rotate" aria-hidden="true"></i> Refresh</button>
+                <button type="button" data-action="logout" class="btn btn-ghost md:hidden"><i class="fas fa-right-from-bracket" aria-hidden="true"></i><span class="sr-only">Log out</span></button>
+            </div>
+        </header>
+        <div id="view" class="px-4 sm:px-8 py-6 space-y-6"></div>
+    </main>
+</div>
 
-    <script>
-    async function doLogout() {
-        try {
-            await fetch('../api/auth/logout.php', { method: 'POST', credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
-        } catch(e) {}
-        window.location.href = '../LogIn/Login.html';
+<!-- Modal root -->
+<div id="modal-root"></div>
+
+<script src="../assets/api.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    // The admin page always lives one folder below the site root.
+    window.PTJO_API_BASE = '../api/';
+    PTJO.loginUrl = function () { return '../LogIn/Login.html'; };
+
+    // ── Small helpers ────────────────────────────────────────────────────────
+    const $  = (s, el) => (el || document).querySelector(s);
+    const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const num = n => Number(n || 0).toLocaleString('en-US');
+    const usd = n => PTJO.formatUSD(n);
+    const when = s => s ? esc(String(s).slice(0, 16).replace('T', ' ')) : '<span class="text-gray-500">—</span>';
+    const day  = s => s ? esc(String(s).slice(0, 10)) : '<span class="text-gray-500">—</span>';
+    const title = s => esc(String(s || '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()));
+    const siteRoot = () => location.pathname.replace(/AD_Page\/[^/]*$/, '');
+    const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
+    const avatarSrc = u => {
+        if (!u) return null;
+        if (u.indexOf('/uploads/') === 0) return siteRoot() + u.slice(1);
+        return /^https:\/\//i.test(u) ? u : null;
+    };
+    const PILL = {
+        active: 'bg-green-600/20 text-green-400 border-green-600/40',
+        suspended: 'bg-red-600/20 text-red-400 border-red-600/40',
+        new: 'bg-blue-600/20 text-blue-400 border-blue-600/40',
+        reviewed: 'bg-yellow-600/20 text-yellow-400 border-yellow-600/40',
+        resolved: 'bg-green-600/20 text-green-400 border-green-600/40',
+        customer: 'bg-sky-600/20 text-sky-300 border-sky-600/40',
+        hacker: 'bg-violet-600/20 text-violet-300 border-violet-600/40',
+        admin: 'bg-teal-600/20 text-teal-300 border-teal-600/40',
+        topup: 'bg-green-600/20 text-green-400 border-green-600/40'
+    };
+    const pill = (key, label) => `<span class="pill ${PILL[key] || PTJO.statusClass(key)}">${label == null ? title(key) : esc(label)}</span>`;
+    const sevPill = s => `<span class="pill ${PTJO.severityClass(s)}">${esc(s)}</span>`;
+    const roleLabel = r => r === 'hacker' ? 'Pentester' : title(r);
+
+    function initials(name) {
+        const parts = String(name || '?').replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
+        return esc(((parts[0] || '?')[0] + (parts[1] ? parts[1][0] : '')).toUpperCase());
+    }
+    function avatar(name, url, size) {
+        const src = avatarSrc(url), cls = size || 'w-10 h-10';
+        return src
+            ? `<img src="${esc(src)}" alt="" class="${cls} rounded-full object-cover bg-gray-700 shrink-0" referrerpolicy="no-referrer">`
+            : `<span class="${cls} rounded-full bg-teal-600/20 text-teal-300 flex items-center justify-center text-sm font-bold shrink-0" aria-hidden="true">${initials(name)}</span>`;
     }
 
-    // Load basic stats from session endpoint
-    document.addEventListener('DOMContentLoaded', async function() {
-        try {
-            var res = await fetch('../api/auth/session.php', { credentials: 'same-origin',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-            var data = await res.json();
-            if (!data.ok) { window.location.href = '../LogIn/Login.html'; return; }
-            if (data.user && data.user.role !== 'admin') {
-                // Redirect non-admins to their own dashboard
-                window.location.href = data.user.role === 'hacker'
-                    ? '../Hacker_Dashboard/HackerDashboard.html'
-                    : '../Customer_Dashboard/Customer_Dashboard.html';
-                return;
-            }
-        } catch(e) {
-            window.location.href = '../LogIn/Login.html';
+    // ── State ────────────────────────────────────────────────────────────────
+    const NAV = [
+        { key: 'overview',    label: 'Overview',    icon: 'fa-gauge-high',    sub: 'Platform administration & oversight' },
+        { key: 'users',       label: 'Users',       icon: 'fa-users',         sub: 'Customers and pentesters — search, review and suspend accounts' },
+        { key: 'bounties',    label: 'Bounties',    icon: 'fa-bullseye',      sub: 'Security requests posted by customers' },
+        { key: 'engagements', label: 'Engagements', icon: 'fa-handshake',     sub: 'Jobs between a customer and a pentester' },
+        { key: 'reports',     label: 'Reports',     icon: 'fa-bug',           sub: 'Vulnerability reports submitted by pentesters', badge: 'reports' },
+        { key: 'payments',    label: 'Payments',    icon: 'fa-wallet',        sub: 'Wallet balances, top-ups and completed payouts (read-only)' },
+        { key: 'inbox',       label: 'Inbox',       icon: 'fa-inbox',         sub: 'Messages sent through the Contact Us form', badge: 'inbox' },
+        { key: 'audit',       label: 'Audit log',   icon: 'fa-clipboard-list', sub: 'Every sensitive action taken on the platform' }
+    ];
+    const ST = {
+        users: { q: '', role: '', status: '', page: 1 },
+        bounties: { q: '', status: '', page: 1 },
+        engagements: { q: '', status: '', page: 1 },
+        reports: { q: '', status: '', severity: '', page: 1 },
+        payments: { view: 'ledger', page: 1 },
+        inbox: { q: '', status: '', page: 1 },
+        audit: { q: '', page: 1 }
+    };
+    const DEFAULTS = JSON.parse(JSON.stringify(ST));
+    const CACHE = {};
+    let current = 'overview';
+    let nav = 0;                // bumps on every navigation so stale responses are dropped
+    let badges = { reports: 0, inbox: 0 };
+
+    // ── Network ──────────────────────────────────────────────────────────────
+    async function must(promise) {
+        let res;
+        try { res = await promise; }
+        catch (e) { throw new Error('Unexpected response from the server.'); }
+        if (!res) throw new Error('Session expired — please sign in again.');
+        if (!res.ok) throw new Error(res.error || 'The request failed.');
+        return res;
+    }
+    const toast = (msg, type) => PTJO.toast(esc(msg), type || 'info');
+
+    // ── Pieces of UI ─────────────────────────────────────────────────────────
+    const loading = () => '<div class="flex items-center justify-center py-16" role="status"><div class="w-8 h-8 border-4 border-teal-500 border-t-transparent rounded-full animate-spin"></div><span class="sr-only">Loading…</span></div>';
+    const errorBox = msg => `<div class="card p-6 text-center" role="alert"><i class="fas fa-triangle-exclamation text-2xl text-red-400" aria-hidden="true"></i><p class="mt-3 text-gray-200">${esc(msg)}</p><button type="button" data-action="refresh" class="btn btn-ghost mt-4"><i class="fas fa-rotate" aria-hidden="true"></i> Try again</button></div>`;
+    const empty = (icon, text) => `<div class="card p-10 text-center text-gray-400"><i class="fas ${icon} text-3xl text-gray-600" aria-hidden="true"></i><p class="mt-3">${esc(text)}</p></div>`;
+    const tbl = (cols, rows) => `<div class="card overflow-x-auto"><table class="w-full text-sm"><thead class="border-b border-gray-700"><tr>${cols.map(c => `<th scope="col" class="th">${esc(c)}</th>`).join('')}</tr></thead><tbody class="divide-y divide-gray-700/60">${rows}</tbody></table></div>`;
+    const pager = d => `<div class="flex flex-wrap items-center justify-between gap-3 pt-4"><p class="text-sm text-gray-400">${num(d.total)} result${d.total === 1 ? '' : 's'} · page ${d.page} of ${d.pages}</p><div class="flex gap-2"><button type="button" class="btn btn-ghost btn-sm" data-action="page" data-page="${d.page - 1}" ${d.page <= 1 ? 'disabled' : ''}>Previous</button><button type="button" class="btn btn-ghost btn-sm" data-action="page" data-page="${d.page + 1}" ${d.page >= d.pages ? 'disabled' : ''}>Next</button></div></div>`;
+    const field = (label, value) => `<div><dt class="text-xs uppercase tracking-wider text-gray-500">${esc(label)}</dt><dd class="mt-0.5 text-gray-200 break-words">${value == null || value === '' ? '<span class="text-gray-500">—</span>' : value}</dd></div>`;
+    const block = (label, text) => text ? `<div><h4 class="text-xs uppercase tracking-wider text-gray-500">${esc(label)}</h4><p class="mt-1 text-gray-200 whitespace-pre-wrap break-words">${esc(text)}</p></div>` : '';
+    function filterBar(items) {
+        return '<div class="flex flex-wrap gap-3 items-end">' + items.map(f => {
+            const id = 'f-' + f.name;
+            const ctl = f.type === 'select'
+                ? `<select id="${id}" data-filter="${f.name}" class="input">${f.options.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`
+                : `<input id="${id}" data-filter="${f.name}" type="search" class="input w-64 max-w-full" placeholder="${esc(f.placeholder || '')}" autocomplete="off">`;
+            return `<div><label for="${id}" class="block text-xs text-gray-400 mb-1">${esc(f.label)}</label>${ctl}</div>`;
+        }).join('') + '</div>';
+    }
+    function syncFilters(key) {
+        $$('[data-filter]').forEach(el => { el.value = ST[key][el.dataset.filter] || ''; });
+    }
+
+    // ── Modal ────────────────────────────────────────────────────────────────
+    let modal = null;
+    function openModal(opts) {
+        closeModal();
+        const root = $('#modal-root');
+        const lastFocus = document.activeElement;
+        root.innerHTML = `
+            <div class="fixed inset-0 z-[90] flex items-center justify-center p-4 modal-backdrop" data-modal-backdrop>
+                <div role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1" class="card bg-gray-800 w-full ${opts.wide ? 'max-w-3xl' : 'max-w-md'} max-h-[90vh] flex flex-col shadow-2xl">
+                    <div class="flex items-start justify-between gap-4 px-6 pt-5 pb-3 border-b border-gray-700">
+                        <h2 id="modal-title" class="text-lg font-bold text-white">${opts.title}</h2>
+                        <button type="button" class="btn btn-ghost btn-sm" data-modal-close aria-label="Close"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="px-6 py-4 overflow-y-auto text-sm" id="modal-body">${opts.body}</div>
+                    ${opts.footer ? `<div class="flex flex-wrap justify-end gap-2 px-6 py-4 border-t border-gray-700" id="modal-footer">${opts.footer}</div>` : ''}
+                </div>
+            </div>`;
+        modal = { lastFocus, onClose: opts.onClose };
+        const dlg = $('[role="dialog"]', root);
+        const first = $('textarea, input, select', dlg) || $('[data-modal-ok]', dlg) || dlg;
+        first.focus();
+        return dlg;
+    }
+    function closeModal() {
+        if (!modal) return;
+        const m = modal; modal = null;
+        $('#modal-root').innerHTML = '';
+        if (m.onClose) m.onClose();
+        if (m.lastFocus && m.lastFocus.focus) { try { m.lastFocus.focus(); } catch (e) {} }
+    }
+    document.addEventListener('keydown', e => {
+        if (!modal) return;
+        if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+        if (e.key === 'Tab') {   // keep focus inside the dialog
+            const f = $$('button:not([disabled]), [href], input, select, textarea', $('[role="dialog"]')).filter(x => x.offsetParent !== null);
+            if (!f.length) return;
+            const a = f[0], z = f[f.length - 1];
+            if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+            else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
         }
     });
-    </script>
+
+    /** Ask for confirmation (and optionally a reason). Resolves to the reason text, or null if cancelled. */
+    function confirmDialog(o) {
+        return new Promise(resolve => {
+            const reason = o.reasonLabel
+                ? `<label for="dlg-reason" class="block mt-4 text-sm font-medium text-gray-300">${esc(o.reasonLabel)} ${o.reasonRequired ? '<span class="text-red-400" aria-hidden="true">*</span>' : '<span class="text-gray-500">(optional)</span>'}</label>
+                   <textarea id="dlg-reason" rows="3" maxlength="500" class="input mt-1 w-full"></textarea>
+                   <p id="dlg-err" class="hidden mt-1 text-sm text-red-400" role="alert"></p>`
+                : '';
+            const dlg = openModal({
+                title: esc(o.title),
+                body: `<p class="text-gray-300">${o.message}</p>${reason}`,
+                footer: `<button type="button" class="btn btn-ghost" data-modal-close>Cancel</button><button type="button" class="btn ${o.danger === false ? 'btn-primary' : 'btn-danger'}" data-modal-ok>${esc(o.confirmText || 'Confirm')}</button>`,
+                onClose: () => resolve(null)
+            });
+            $('[data-modal-ok]', dlg).addEventListener('click', () => {
+                const ta = $('#dlg-reason', dlg);
+                const val = ta ? ta.value.trim() : '';
+                if (o.reasonRequired && !val) {
+                    const er = $('#dlg-err', dlg); er.textContent = 'Please enter a reason.'; er.classList.remove('hidden'); ta.focus(); return;
+                }
+                resolve(val);
+                closeModal();
+            });
+        });
+    }
+
+    // ── Sidebar ──────────────────────────────────────────────────────────────
+    function buildNav() {
+        $('#nav').innerHTML = NAV.map(n => `<li><a href="#${n.key}" class="nav-link" data-nav="${n.key}"><i class="fas ${n.icon} w-5 text-center" aria-hidden="true"></i><span class="flex-1">${n.label}</span>${n.badge ? `<span class="pill bg-red-600/80 text-white border-transparent hidden" data-badge="${n.badge}"></span>` : ''}</a></li>`).join('');
+    }
+    function paintBadges() {
+        $$('[data-badge]').forEach(el => {
+            const n = badges[el.dataset.badge] || 0;
+            el.textContent = n > 99 ? '99+' : n;
+            el.classList.toggle('hidden', !n);
+            el.setAttribute('aria-label', n + ' need attention');
+        });
+    }
+    async function refreshBadges() {
+        try {
+            const s = await must(PTJO.admin.stats());
+            badges = { reports: s.reports.needs_review, inbox: s.new_messages };
+            paintBadges();
+            return s;
+        } catch (e) { return null; }
+    }
+
+    // ── Router ───────────────────────────────────────────────────────────────
+    function hashInfo() {
+        const raw = (location.hash || '#overview').slice(1);
+        const [key, qs] = raw.split('?');
+        return { key: VIEWS[key] ? key : 'overview', params: new URLSearchParams(qs || '') };
+    }
+    /** Render the view named in the URL hash. keepFilters = true when just refreshing the current view. */
+    function show(keepFilters) {
+        const { key, params } = hashInfo();
+        current = key; nav++;
+        closeModal();
+        const meta = NAV.find(n => n.key === key);
+        $$('[data-nav]').forEach(a => a.setAttribute('aria-current', a.dataset.nav === key ? 'page' : 'false'));
+        $('#page-title').textContent = meta.label;
+        $('#page-sub').textContent = meta.sub;
+        document.title = meta.label + ' — PTjo Admin';
+        $('#view').dataset.view = '';
+        if (ST[key] && keepFilters !== true) {
+            ST[key] = Object.assign({}, DEFAULTS[key]);
+            params.forEach((v, k) => { if (k in ST[key] && k !== 'page') ST[key][k] = v; });   // e.g. #reports?status=submitted
+        }
+        VIEWS[key]();
+        window.scrollTo(0, 0);
+    }
+
+    // ── List views ───────────────────────────────────────────────────────────
+    const LISTS = {
+        users: {
+            filters: [
+                { name: 'q', label: 'Search', placeholder: 'Name, e-mail or handle…' },
+                { name: 'role', label: 'Role', type: 'select', options: [['', 'All roles'], ['customer', 'Customers'], ['hacker', 'Pentesters'], ['admin', 'Admins']] },
+                { name: 'status', label: 'Status', type: 'select', options: [['', 'Any status'], ['active', 'Active'], ['suspended', 'Suspended']] }
+            ],
+            fetch: p => PTJO.admin.users(p),
+            emptyIcon: 'fa-users', emptyText: 'No users match these filters.',
+            body: d => tbl(['User', 'Role', 'Status', 'Wallet', 'Joined', 'Last login'], d.rows.map(u => `
+                <tr>
+                    <td class="td"><div class="flex items-center gap-3">${avatar(u.display_name || u.email, null, 'w-9 h-9')}
+                        <div class="min-w-0"><button type="button" class="link-btn" data-action="user-open" data-id="${esc(u.id)}">${esc(u.display_name || u.email)}</button>
+                        <div class="text-xs text-gray-400 truncate">${esc(u.email)}${u.handle ? ' · @' + esc(u.handle) : ''}${u.company_name ? ' · ' + esc(u.company_name) : ''}</div></div></div></td>
+                    <td class="td">${pill(u.role, roleLabel(u.role))}</td>
+                    <td class="td">${pill(u.is_active ? 'active' : 'suspended')}</td>
+                    <td class="td text-gray-300">${u.wallet_balance == null ? '<span class="text-gray-500">—</span>' : usd(u.wallet_balance)}</td>
+                    <td class="td text-gray-400 whitespace-nowrap">${day(u.created_at)}</td>
+                    <td class="td text-gray-400 whitespace-nowrap">${when(u.last_login_at)}</td>
+                </tr>`).join(''))
+        },
+        bounties: {
+            filters: [
+                { name: 'q', label: 'Search', placeholder: 'ID, service, customer, scope…' },
+                { name: 'status', label: 'Status', type: 'select', options: [['', 'Any status'], ['open', 'Open'], ['assigned', 'Assigned'], ['completed', 'Completed'], ['cancelled', 'Cancelled']] }
+            ],
+            fetch: p => PTJO.admin.bounties(p),
+            emptyIcon: 'fa-bullseye', emptyText: 'No bounties match these filters.',
+            body: d => tbl(['Bounty', 'Customer', 'Price', 'Priority', 'Deadline', 'Applicants', 'Status'], d.rows.map(b => `
+                <tr>
+                    <td class="td"><button type="button" class="link-btn" data-action="bounty-open" data-id="${esc(b.id)}">${esc(b.service_label)}</button>
+                        <div class="text-xs text-gray-400">${esc(b.public_id)}</div></td>
+                    <td class="td">${esc(b.customer_name || b.customer_email)}</td>
+                    <td class="td font-semibold">${usd(b.price_amount)}</td>
+                    <td class="td text-gray-300">${esc(b.priority_text || '—')}</td>
+                    <td class="td text-gray-400 whitespace-nowrap">${day(b.deadline)}</td>
+                    <td class="td text-gray-300">${num(b.applicant_count)}</td>
+                    <td class="td">${pill(b.status)}</td>
+                </tr>`).join(''))
+        },
+        engagements: {
+            filters: [
+                { name: 'q', label: 'Search', placeholder: 'ID, customer or pentester…' },
+                { name: 'status', label: 'Status', type: 'select', options: [['', 'Any status'], ['pending', 'Pending'], ['accepted', 'Accepted'], ['in_progress', 'In progress'], ['completed', 'Completed'], ['declined', 'Declined'], ['cancelled', 'Cancelled']] }
+            ],
+            fetch: p => PTJO.admin.engagements(p),
+            emptyIcon: 'fa-handshake', emptyText: 'No engagements match these filters.',
+            body: d => tbl(['Engagement', 'Customer', 'Pentester', 'Price', 'Deadline', 'Reports', 'Status'], d.rows.map(e => `
+                <tr>
+                    <td class="td"><button type="button" class="link-btn" data-action="eng-open" data-id="${esc(e.id)}">${esc(e.public_id)}</button>
+                        <div class="text-xs text-gray-400">${esc(e.service_type)}</div></td>
+                    <td class="td">${esc(e.customer_name || '—')}</td>
+                    <td class="td">${e.hacker_handle ? '@' + esc(e.hacker_handle) : '—'}</td>
+                    <td class="td font-semibold">${usd(e.agreed_price_usd)}</td>
+                    <td class="td text-gray-400 whitespace-nowrap">${day(e.deadline)}</td>
+                    <td class="td text-gray-300">${num(e.report_count)}</td>
+                    <td class="td">${pill(e.status)}</td>
+                </tr>`).join(''))
+        },
+        reports: {
+            filters: [
+                { name: 'q', label: 'Search', placeholder: 'ID, title, pentester, customer…' },
+                { name: 'status', label: 'Status', type: 'select', options: [['', 'Any status'], ['submitted', 'Awaiting review'], ['under_review', 'Under review'], ['edit_requested', 'Edits requested'], ['approved', 'Approved'], ['paid', 'Paid'], ['rejected', 'Rejected'], ['archived', 'Archived']] },
+                { name: 'severity', label: 'Severity', type: 'select', options: [['', 'Any severity'], ['Critical', 'Critical'], ['High', 'High'], ['Medium', 'Medium'], ['Low', 'Low'], ['Info', 'Info']] }
+            ],
+            fetch: p => PTJO.admin.reports(p),
+            emptyIcon: 'fa-bug', emptyText: 'No reports match these filters.',
+            body: d => tbl(['Report', 'Severity', 'Pentester', 'Customer', 'Amount', 'Submitted', 'Status'], d.rows.map(r => `
+                <tr>
+                    <td class="td max-w-xs"><button type="button" class="link-btn" data-action="report-open" data-id="${esc(r.id)}">${esc(r.title)}</button>
+                        <div class="text-xs text-gray-400">${esc(r.public_id)} · ${esc(r.service_type)}</div></td>
+                    <td class="td">${sevPill(r.severity_label)}</td>
+                    <td class="td">${r.hacker_handle ? '@' + esc(r.hacker_handle) : '—'}</td>
+                    <td class="td">${esc(r.customer_name || '—')}</td>
+                    <td class="td font-semibold">${usd(r.agreed_amount_usd)}</td>
+                    <td class="td text-gray-400 whitespace-nowrap">${day(r.submitted_at)}</td>
+                    <td class="td">${pill(r.status)}</td>
+                </tr>`).join(''))
+        },
+        audit: {
+            filters: [{ name: 'q', label: 'Search', placeholder: 'Action, table or actor e-mail…' }],
+            fetch: p => PTJO.admin.audit(p),
+            emptyIcon: 'fa-clipboard-list', emptyText: 'No audit entries yet.',
+            body: d => tbl(['When', 'Actor', 'Action', 'Target', 'IP', 'Details'], d.rows.map(a => {
+                const detail = (a.old_data || a.new_data)
+                    ? `<details><summary class="cursor-pointer text-teal-300 hover:underline">View</summary><pre class="mt-2 p-3 rounded-lg bg-gray-900 text-xs text-gray-300 whitespace-pre-wrap break-words max-w-md">${esc(JSON.stringify({ before: a.old_data, after: a.new_data }, null, 2))}</pre></details>`
+                    : '<span class="text-gray-500">—</span>';
+                return `<tr>
+                    <td class="td text-gray-400 whitespace-nowrap">${when(a.created_at)}</td>
+                    <td class="td">${esc(a.actor_email || 'system')}</td>
+                    <td class="td"><code class="text-xs bg-gray-900 px-1.5 py-0.5 rounded">${esc(a.action)}</code></td>
+                    <td class="td text-gray-300">${esc(a.entity_table)}${a.entity_id ? `<div class="text-xs text-gray-500">${esc(String(a.entity_id).slice(0, 8))}…</div>` : ''}</td>
+                    <td class="td text-gray-400">${esc(a.ip_address || '—')}</td>
+                    <td class="td">${detail}</td>
+                </tr>`;
+            }).join(''))
+        }
+    };
+
+    function listView(key) {
+        const L = LISTS[key];
+        $('#view').innerHTML = filterBar(L.filters) + '<div id="list"></div>';
+        syncFilters(key);
+        loadList(key);
+    }
+    async function loadList(key) {
+        const L = LISTS[key], my = nav, box = $('#list');
+        if (!box) return;
+        box.innerHTML = loading();
+        try {
+            const d = await must(L.fetch(Object.assign({}, ST[key], { per: key === 'audit' ? 25 : 20 })));
+            if (my !== nav) return;
+            CACHE[key] = {}; d.rows.forEach(r => { if (r.id) CACHE[key][r.id] = r; });
+            box.innerHTML = d.rows.length ? L.body(d) + pager(d) : empty(L.emptyIcon, L.emptyText);
+        } catch (e) { if (my === nav) box.innerHTML = errorBox(e.message); }
+    }
+
+    // ── Overview ─────────────────────────────────────────────────────────────
+    const kpi = (icon, label, value, sub, href) => `
+        <a href="${href}" class="card p-5 block hover:border-teal-500/50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400">
+            <div class="flex items-center justify-between"><span class="text-sm text-gray-400">${label}</span>
+                <span class="w-9 h-9 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center"><i class="fas ${icon}" aria-hidden="true"></i></span></div>
+            <div class="mt-3 text-3xl font-extrabold text-white">${value}</div>
+            <div class="mt-1 text-xs text-gray-400">${sub}</div>
+        </a>`;
+    function barRow(label, value, max, colour) {
+        const w = max ? Math.max(value ? 3 : 0, Math.round(value / max * 100)) : 0;
+        return `<div class="flex items-center gap-3 text-sm"><span class="w-28 shrink-0 text-gray-300">${esc(label)}</span>
+            <div class="flex-1 h-2.5 rounded-full bg-gray-700/70 overflow-hidden"><div class="h-full rounded-full ${colour}" style="width:${w}%"></div></div>
+            <span class="w-8 text-right font-semibold text-gray-200">${num(value)}</span></div>`;
+    }
+    function signupChart(series) {
+        const max = Math.max(1, ...series.map(s => s.customer + s.hacker));
+        const total = series.reduce((a, s) => a + s.customer + s.hacker, 0);
+        const cols = series.map(s => {
+            const t = s.customer + s.hacker;
+            const hh = t ? Math.max(4, Math.round(t / max * 100)) : 0;
+            return `<div class="flex-1 min-w-0 flex flex-col items-center gap-1" title="${esc(s.date)}: ${s.customer} customers, ${s.hacker} pentesters">
+                <div class="w-full h-28 flex items-end"><div class="w-full flex flex-col rounded-t-md overflow-hidden" style="height:${hh}%">
+                    <div class="bg-violet-400" style="flex:${s.hacker} 1 0"></div><div class="bg-sky-400" style="flex:${s.customer} 1 0"></div></div></div>
+                <span class="text-[10px] text-gray-500">${esc(s.date.slice(8))}</span></div>`;
+        }).join('');
+        return `<div role="img" aria-label="New sign-ups per day over the last 14 days: ${total} in total"><div class="flex gap-1.5">${cols}</div>
+            <div class="mt-3 flex gap-4 text-xs text-gray-400"><span><span class="inline-block w-2.5 h-2.5 rounded-sm bg-sky-400 mr-1"></span>Customers</span><span><span class="inline-block w-2.5 h-2.5 rounded-sm bg-violet-400 mr-1"></span>Pentesters</span><span class="ml-auto">${num(total)} in 14 days</span></div></div>`;
+    }
+    async function overview() {
+        const my = nav, v = $('#view');
+        v.innerHTML = loading();
+        try {
+            const s = await must(PTJO.admin.stats());
+            if (my !== nav) return;
+            badges = { reports: s.reports.needs_review, inbox: s.new_messages }; paintBadges();
+            const act = s.engagements.pending + s.engagements.accepted + s.engagements.in_progress;
+            const m = s.money;
+            const sevMax = Math.max(1, ...Object.values(s.reports.by_severity));
+            const sevColour = { Critical: 'bg-red-500', High: 'bg-orange-500', Medium: 'bg-yellow-500', Low: 'bg-blue-500', Info: 'bg-gray-500' };
+            const pipe = [['Pending', s.engagements.pending, 'bg-yellow-500'], ['Accepted', s.engagements.accepted, 'bg-teal-500'], ['In progress', s.engagements.in_progress, 'bg-violet-500'], ['Completed', s.engagements.completed, 'bg-green-500'], ['Cancelled', s.engagements.cancelled + s.engagements.declined, 'bg-red-500']];
+            const pipeMax = Math.max(1, ...pipe.map(p => p[1]));
+            const todo = [
+                [s.reports.needs_review, 'fa-bug', 'report', 'to review', '#reports?status=submitted'],
+                [s.new_messages, 'fa-inbox', 'new message', 'in the inbox', '#inbox?status=new'],
+                [s.users.suspended, 'fa-user-lock', 'suspended account', '', '#users?status=suspended']
+            ].filter(t => t[0] > 0);
+            v.innerHTML = `
+                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    ${kpi('fa-users', 'Users', num(s.users.total), `${num(s.users.customer)} customers · ${num(s.users.hacker)} pentesters · +${num(s.users.new_7d)} this week`, '#users')}
+                    ${kpi('fa-bullseye', 'Open bounties', num(s.bounties.open), `${usd(s.bounties.open_value)} waiting for a pentester`, '#bounties?status=open')}
+                    ${kpi('fa-handshake', 'Active engagements', num(act), `${usd(m.active_value)} in progress`, '#engagements')}
+                    ${kpi('fa-bug', 'Reports to review', num(s.reports.needs_review), `${num(s.reports.by_status.approved + s.reports.by_status.paid)} approved or paid so far`, '#reports?status=submitted')}
+                    ${kpi('fa-sack-dollar', 'Platform volume', usd(m.completed_volume), `${num(m.completed_count)} completed engagements`, '#payments?view=payouts')}
+                    ${kpi('fa-wallet', 'Wallet balances', usd(m.customer_wallets + m.hacker_wallets), `Customers ${usd(m.customer_wallets)} · pentesters ${usd(m.hacker_wallets)}`, '#payments')}
+                </div>
+                <div class="grid gap-6 lg:grid-cols-3">
+                    <section class="card p-5 lg:col-span-1" aria-labelledby="h-todo">
+                        <h2 id="h-todo" class="font-bold text-white">Needs your attention</h2>
+                        ${todo.length ? `<ul class="mt-3 space-y-2">${todo.map(t => `<li><a href="${t[4]}" class="flex items-center gap-3 p-3 rounded-xl bg-gray-900/60 hover:bg-gray-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"><i class="fas ${t[1]} text-teal-400 w-5 text-center" aria-hidden="true"></i><span><strong class="text-white">${num(t[0])}</strong> ${t[2]}${t[0] === 1 ? '' : 's'} ${t[3]}</span><i class="fas fa-chevron-right ml-auto text-gray-500 text-xs" aria-hidden="true"></i></a></li>`).join('')}</ul>`
+                            : '<p class="mt-3 text-sm text-gray-400"><i class="fas fa-circle-check text-green-400 mr-1" aria-hidden="true"></i> Nothing is waiting on you.</p>'}
+                    </section>
+                    <section class="card p-5 lg:col-span-2" aria-labelledby="h-signups">
+                        <h2 id="h-signups" class="font-bold text-white mb-4">New sign-ups · last 14 days</h2>
+                        ${signupChart(s.signups)}
+                    </section>
+                </div>
+                <div class="grid gap-6 lg:grid-cols-2">
+                    <section class="card p-5" aria-labelledby="h-sev"><h2 id="h-sev" class="font-bold text-white mb-4">Reports by severity</h2>
+                        <div class="space-y-3">${['Critical', 'High', 'Medium', 'Low', 'Info'].map(k => barRow(k, s.reports.by_severity[k] || 0, sevMax, sevColour[k])).join('')}</div></section>
+                    <section class="card p-5" aria-labelledby="h-pipe"><h2 id="h-pipe" class="font-bold text-white mb-4">Engagement pipeline</h2>
+                        <div class="space-y-3">${pipe.map(p => barRow(p[0], p[1], pipeMax, p[2])).join('')}</div></section>
+                </div>
+                <section aria-labelledby="h-recent"><div class="flex items-center justify-between mb-3"><h2 id="h-recent" class="font-bold text-white">Recent activity</h2><a href="#audit" class="text-sm text-teal-300 hover:underline">Full audit log</a></div>
+                    ${s.recent.length ? tbl(['When', 'Actor', 'Action', 'Target'], s.recent.map(a => `<tr><td class="td text-gray-400 whitespace-nowrap">${when(a.created_at)}</td><td class="td">${esc(a.actor_email || 'system')}</td><td class="td"><code class="text-xs bg-gray-900 px-1.5 py-0.5 rounded">${esc(a.action)}</code></td><td class="td text-gray-300">${esc(a.entity_table)}</td></tr>`).join('')) : empty('fa-clock-rotate-left', 'No activity recorded yet.')}
+                </section>`;
+        } catch (e) { if (my === nav) v.innerHTML = errorBox(e.message); }
+    }
+
+    // ── Payments ─────────────────────────────────────────────────────────────
+    async function payments() {
+        const my = nav, v = $('#view'), S = ST.payments;
+        v.innerHTML = loading();
+        try {
+            const d = await must(PTJO.admin.transactions({ view: S.view, page: S.page, per: 20 }));
+            if (my !== nav) return;
+            const m = d.summary;
+            const tab = (k, label) => `<button type="button" data-action="pay-view" data-view="${k}" class="btn btn-sm ${S.view === k ? 'btn-primary' : 'btn-ghost'}" aria-pressed="${S.view === k}">${label}</button>`;
+            const stat = (label, value, sub) => `<div class="card p-5"><div class="text-sm text-gray-400">${label}</div><div class="mt-2 text-2xl font-extrabold text-white">${value}</div><div class="mt-1 text-xs text-gray-400">${sub}</div></div>`;
+            let body;
+            if (S.view === 'ledger') {
+                body = d.rows.length ? tbl(['When', 'Account', 'Type', 'Amount', 'Balance after', 'Description'], d.rows.map(r => `
+                    <tr><td class="td text-gray-400 whitespace-nowrap">${when(r.created_at)}</td>
+                    <td class="td">${esc(r.display_name || r.email)}<div class="text-xs text-gray-400">${esc(r.email)} · ${esc(r.wallet_type)}</div></td>
+                    <td class="td">${pill(r.entry_type, title(r.entry_type))}</td>
+                    <td class="td font-semibold ${Number(r.amount) < 0 ? 'text-red-400' : 'text-green-400'}">${usd(r.amount)}</td>
+                    <td class="td text-gray-300">${usd(r.balance_after)}</td>
+                    <td class="td text-gray-400">${esc(r.description || '—')}</td></tr>`).join('')) + pager(d)
+                    : empty('fa-receipt', 'No wallet ledger entries yet.');
+            } else {
+                body = d.rows.length ? tbl(['Completed', 'Engagement', 'Customer paid', 'Pentester', 'Amount'], d.rows.map(r => `
+                    <tr><td class="td text-gray-400 whitespace-nowrap">${when(r.completed_at)}</td>
+                    <td class="td"><span class="font-semibold text-gray-100">${esc(r.public_id)}</span><div class="text-xs text-gray-400">${esc(r.service_type)}</div></td>
+                    <td class="td">${esc(r.customer_name || '—')}</td>
+                    <td class="td">${r.hacker_handle ? '@' + esc(r.hacker_handle) : '—'}</td>
+                    <td class="td font-semibold text-green-400">${usd(r.agreed_price_usd)}</td></tr>`).join('')) + pager(d)
+                    : empty('fa-sack-dollar', 'No completed engagements yet.');
+            }
+            v.innerHTML = `
+                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    ${stat('Platform volume', usd(m.completed_volume), `${num(m.completed_count)} completed engagements`)}
+                    ${stat('In progress', usd(m.active_value), `${num(m.active_count)} open engagements`)}
+                    ${stat('Customer wallets', usd(m.customer_wallets), `Top-ups to date: ${usd(m.topups_total)}`)}
+                    ${stat('Pentester wallets', usd(m.hacker_wallets), 'Earnings held on the platform')}
+                </div>
+                <div class="flex flex-wrap items-center gap-2"><span class="text-sm text-gray-400 mr-1">Show</span>${tab('ledger', 'Wallet ledger')}${tab('payouts', 'Completed payouts')}</div>
+                <div id="list">${body}</div>
+                <p class="text-xs text-gray-500">Read-only view. Money moves only through the customer's own pay / top-up actions; nothing here can change a balance.</p>`;
+        } catch (e) { if (my === nav) v.innerHTML = errorBox(e.message); }
+    }
+
+    // ── Inbox ────────────────────────────────────────────────────────────────
+    async function inbox() {
+        const my = nav, v = $('#view'), S = ST.inbox;
+        if (v.dataset.view !== 'inbox') {     // build the frame once so the search box keeps focus while typing
+            v.dataset.view = 'inbox';
+            v.innerHTML = `<div class="flex flex-wrap items-end justify-between gap-3"><div id="inbox-tabs" class="flex flex-wrap gap-2"></div>
+                <div><label for="f-q" class="block text-xs text-gray-400 mb-1">Search</label><input id="f-q" data-filter="q" type="search" class="input w-64 max-w-full" placeholder="Name, e-mail, subject, text…" autocomplete="off"></div></div>
+                <div id="list"></div>`;
+            $('#f-q').value = S.q;
+        }
+        const list = $('#list');
+        list.innerHTML = loading();
+        try {
+            const d = await must(PTJO.admin.messages({ q: S.q, status: S.status, page: S.page, per: 20 }));
+            if (my !== nav) return;
+            CACHE.inbox = {}; d.rows.forEach(r => { CACHE.inbox[r.id] = r; });
+            const c = d.counts, all = c.new + c.reviewed + c.resolved;
+            const tab = (val, label, n) => `<button type="button" data-action="inbox-tab" data-status="${val}" class="btn btn-sm ${S.status === val ? 'btn-primary' : 'btn-ghost'}" aria-pressed="${S.status === val}">${label} <span class="opacity-70">${num(n)}</span></button>`;
+            $('#inbox-tabs').innerHTML = tab('', 'All', all) + tab('new', 'New', c.new) + tab('reviewed', 'Reviewed', c.reviewed) + tab('resolved', 'Resolved', c.resolved);
+            badges.inbox = c.new; paintBadges();
+            list.innerHTML = d.rows.length ? `<div class="space-y-3">${d.rows.map(m => `
+                <article class="card p-5" aria-label="Message from ${esc(m.full_name)}">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="min-w-0"><h3 class="font-bold text-white break-words">${esc(m.subject)}</h3>
+                            <p class="text-sm text-gray-400 break-words">${esc(m.full_name)} · <a class="text-teal-300 hover:underline" href="mailto:${esc(m.email)}?subject=${esc(encodeURIComponent('Re: ' + m.subject))}">${esc(m.email)}</a></p></div>
+                        <div class="text-right shrink-0">${pill(m.status)}<div class="mt-1 text-xs text-gray-500">${when(m.created_at)}${m.source_page ? ' · ' + esc(m.source_page) : ''}</div></div>
+                    </div>
+                    <p class="mt-3 text-sm text-gray-200 whitespace-pre-wrap break-words clamp-3" data-msg>${esc(m.message)}</p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-ghost btn-sm" data-action="msg-toggle">Read full message</button>
+                        ${m.status !== 'reviewed' ? `<button type="button" class="btn btn-ghost btn-sm" data-action="msg-status" data-id="${esc(m.id)}" data-status="reviewed">Mark reviewed</button>` : ''}
+                        ${m.status !== 'resolved' ? `<button type="button" class="btn btn-primary btn-sm" data-action="msg-status" data-id="${esc(m.id)}" data-status="resolved">Mark resolved</button>` : `<button type="button" class="btn btn-ghost btn-sm" data-action="msg-status" data-id="${esc(m.id)}" data-status="new">Reopen</button>`}
+                    </div></article>`).join('')}</div>${pager(d)}`
+                : empty('fa-inbox', S.q || S.status ? 'No messages match these filters.' : 'No messages yet. They appear here when someone uses the Contact Us form.');
+        } catch (e) { if (my === nav) list.innerHTML = errorBox(e.message); }
+    }
+
+    // ── Detail dialogs ───────────────────────────────────────────────────────
+    async function openUser(id) {
+        const dlg = openModal({ title: 'User', body: loading(), wide: true });
+        try {
+            const d = await must(PTJO.admin.user(id));
+            if (!modal) return;
+            const u = d.user, p = d.profile || {}, s = d.stats || {};
+            const name = p.display_name || u.email;
+            const stat = (l, v) => `<div class="rounded-xl bg-gray-900/60 p-3"><div class="text-xs text-gray-400">${l}</div><div class="mt-1 text-lg font-bold text-white">${v}</div></div>`;
+            const stats = u.role === 'hacker'
+                ? [['Jobs done', num(s.jobs_done)], ['Engagements', num(s.engagements)], ['Applications', num(s.applications)], ['Reports', num(s.reports)], ['Earned', usd(s.earned)], ['Rating', s.avg_rating ? `${s.avg_rating} (${num(s.review_count)})` : '—']]
+                : u.role === 'customer'
+                    ? [['Bounties', num(s.bounties)], ['Open', num(s.open)], ['Engagements', num(s.engagements)], ['Reports', num(s.reports)], ['Spent', usd(s.spent)]] : [];
+            const link = (label, url) => { const ok = safeUrl(url); return ok ? `<a class="text-teal-300 hover:underline" href="${esc(ok)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : null; };
+            const links = [link('GitHub', p.github_url), link('LinkedIn', p.linkedin_url), link('Portfolio', p.portfolio_url)].filter(Boolean).join(' · ');
+            const canAct = u.role !== 'admin' && u.id !== (PTJO.session().user.id);
+            $('#modal-title').innerHTML = esc(name);
+            $('#modal-body').innerHTML = `
+                <div class="flex items-center gap-4">${avatar(name, p.avatar_url, 'w-14 h-14')}<div><div class="flex flex-wrap gap-2">${pill(u.role, roleLabel(u.role))}${pill(u.is_active ? 'active' : 'suspended')}</div><p class="mt-1 text-gray-400 break-all">${esc(u.email)}</p></div></div>
+                ${stats.length ? `<div class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">${stats.map(x => stat(x[0], x[1])).join('')}</div>` : ''}
+                <dl class="mt-5 grid sm:grid-cols-2 gap-4">
+                    ${field('Joined', when(u.created_at))}${field('Last login', when(u.last_login_at))}
+                    ${field('Wallet', d.wallet ? usd(d.wallet.balance) + ' ' + esc(d.wallet.currency) : '')}
+                    ${field('Phone', esc(p.phone_e164))}
+                    ${u.role === 'hacker' ? field('Handle', p.handle ? '@' + esc(p.handle) : '') + field('Title', esc(p.professional_title)) + field('Location', esc(p.location)) + field('Experience', esc(p.years_experience)) + field('Hourly rate', p.hourly_rate_usd ? usd(p.hourly_rate_usd) : '') + field('Skills', (p.skills || []).map(esc).join(', ')) : ''}
+                    ${u.role === 'customer' ? field('Company', esc(p.company_name)) : ''}
+                </dl>
+                ${links ? `<p class="mt-4">${links}</p>` : ''}
+                ${p.bio ? `<div class="mt-4">${block('Bio', p.bio)}</div>` : ''}
+                <h3 class="mt-6 text-xs uppercase tracking-wider text-gray-500">Recent activity by this user</h3>
+                ${(d.activity || []).length ? `<ul class="mt-2 space-y-1 text-gray-300">${d.activity.map(a => `<li><code class="text-xs bg-gray-900 px-1.5 py-0.5 rounded">${esc(a.action)}</code> <span class="text-gray-500">${when(a.created_at)}</span></li>`).join('')}</ul>` : '<p class="mt-2 text-gray-500">None recorded.</p>'}`;
+            $('#modal-footer') && $('#modal-footer').remove();
+            const foot = document.createElement('div');
+            foot.id = 'modal-footer'; foot.className = 'flex flex-wrap justify-end gap-2 px-6 py-4 border-t border-gray-700';
+            foot.innerHTML = `<button type="button" class="btn btn-ghost" data-modal-close>Close</button>`
+                + (canAct ? (u.is_active
+                    ? `<button type="button" class="btn btn-danger" data-action="user-suspend" data-id="${esc(u.id)}" data-name="${esc(name)}"><i class="fas fa-user-lock" aria-hidden="true"></i> Suspend account</button>`
+                    : `<button type="button" class="btn btn-primary" data-action="user-activate" data-id="${esc(u.id)}" data-name="${esc(name)}"><i class="fas fa-user-check" aria-hidden="true"></i> Reactivate account</button>`) : '');
+            dlg.appendChild(foot);
+        } catch (e) { if (modal) $('#modal-body').innerHTML = errorBox(e.message); }
+    }
+
+    function openBounty(id) {
+        const b = (CACHE.bounties || {})[id]; if (!b) return;
+        openModal({
+            title: esc(b.service_label), wide: true,
+            body: `<div class="flex flex-wrap gap-2">${pill(b.status)}${b.priority_text ? `<span class="pill bg-gray-700/60 text-gray-300 border-gray-600">${esc(b.priority_text)} priority</span>` : ''}</div>
+                <dl class="mt-4 grid sm:grid-cols-2 gap-4">${field('Bounty ID', esc(b.public_id))}${field('Price', usd(b.price_amount))}${field('Customer', esc(b.customer_name || '') + `<div class="text-xs text-gray-400">${esc(b.customer_email)}</div>`)}${field('Deadline', day(b.deadline))}${field('Applicants', num(b.applicant_count))}${field('Assigned pentester', b.hacker_handle ? '@' + esc(b.hacker_handle) : '')}${field('Posted', when(b.created_at))}</dl>
+                <div class="mt-4">${block('Scope', b.scope_details)}</div>`,
+            footer: `<button type="button" class="btn btn-ghost" data-modal-close>Close</button>` + (b.status === 'open' ? `<button type="button" class="btn btn-danger" data-action="bounty-cancel" data-id="${esc(b.id)}" data-name="${esc(b.service_label)}"><i class="fas fa-ban" aria-hidden="true"></i> Cancel bounty</button>` : '')
+        });
+    }
+
+    function openEngagement(id) {
+        const e = (CACHE.engagements || {})[id]; if (!e) return;
+        const closed = ['completed', 'cancelled', 'declined'].includes(e.status);
+        openModal({
+            title: esc(e.public_id), wide: true,
+            body: `<div class="flex flex-wrap gap-2">${pill(e.status)}</div>
+                <dl class="mt-4 grid sm:grid-cols-2 gap-4">${field('Service', esc(e.service_type))}${field('Agreed price', usd(e.agreed_price_usd))}${field('Customer', esc(e.customer_name))}${field('Pentester', e.hacker_handle ? '@' + esc(e.hacker_handle) : '')}${field('Deadline', day(e.deadline))}${field('Reports submitted', num(e.report_count))}${field('Created', when(e.created_at))}${field('Last update', when(e.updated_at))}</dl>
+                ${e.status_note ? `<div class="mt-4">${block('Status note', e.status_note)}</div>` : ''}
+                ${closed ? '' : '<p class="mt-4 text-xs text-gray-500">Cancelling closes the engagement and its bounty without any payment and notifies both people. Admins cannot mark an engagement paid.</p>'}`,
+            footer: `<button type="button" class="btn btn-ghost" data-modal-close>Close</button>` + (closed ? '' : `<button type="button" class="btn btn-danger" data-action="eng-cancel" data-id="${esc(e.id)}" data-name="${esc(e.public_id)}"><i class="fas fa-ban" aria-hidden="true"></i> Cancel engagement</button>`)
+        });
+    }
+
+    async function openReport(id) {
+        const dlg = openModal({ title: 'Report', body: loading(), wide: true });
+        try {
+            const d = await must(PTJO.admin.report(id));
+            if (!modal) return;
+            const r = d.report;
+            const can = { under_review: ['submitted', 'edit_requested'], reject: ['submitted', 'under_review', 'edit_requested'], archive: ['submitted', 'under_review', 'edit_requested', 'rejected'] };
+            const taxonomy = [r.vuln_category_full || r.vuln_category, r.vuln_subcategory_full || r.vuln_subcategory, r.vuln_variant_full || r.vuln_variant].filter(Boolean).join(' › ');
+            const size = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+            $('#modal-title').innerHTML = esc(r.title);
+            $('#modal-body').innerHTML = `
+                <div class="flex flex-wrap gap-2">${sevPill(r.severity_label)}${pill(r.status)}<span class="pill bg-gray-700/60 text-gray-300 border-gray-600">${esc(r.public_id)}</span></div>
+                <dl class="mt-4 grid sm:grid-cols-2 gap-4">
+                    ${field('Pentester', (r.hacker_handle ? '@' + esc(r.hacker_handle) : '') + `<div class="text-xs text-gray-400">${esc(r.hacker_email)}</div>`)}
+                    ${field('Customer', esc(r.customer_name || '') + `<div class="text-xs text-gray-400">${esc(r.customer_email)}</div>`)}
+                    ${field('Engagement', esc(r.engagement_public_id))}${field('Amount', usd(r.agreed_amount_usd))}
+                    ${field('Submitted', when(r.submitted_at))}${field('Approved', when(r.approved_at))}${field('Paid', when(r.paid_at))}
+                    ${field('Affected target', esc(r.url))}${taxonomy ? field('Classification', esc(taxonomy)) : ''}
+                </dl>
+                <div class="mt-5 space-y-4">${block('Description', r.description)}${block('Impact', r.impact)}${block('Weakness', r.weakness)}${block('Recommendations', r.recommendations)}${block('Edit request from customer', r.edit_note)}</div>
+                <h3 class="mt-6 text-xs uppercase tracking-wider text-gray-500">Attachments</h3>
+                ${d.attachments.length ? `<ul class="mt-2 space-y-1">${d.attachments.map(a => `<li class="text-gray-300"><i class="fas fa-paperclip text-gray-500 mr-1" aria-hidden="true"></i>${esc(a.file_name)} <span class="text-gray-500">· ${esc(a.mime_type)} · ${size(a.size_bytes)}</span></li>`).join('')}</ul>` : '<p class="mt-2 text-gray-500">None.</p>'}`;
+            const btns = [];
+            if (can.under_review.includes(r.status)) btns.push(`<button type="button" class="btn btn-ghost" data-action="report-act" data-do="under_review" data-id="${esc(r.id)}" data-name="${esc(r.title)}">Mark under review</button>`);
+            if (can.archive.includes(r.status))      btns.push(`<button type="button" class="btn btn-ghost" data-action="report-act" data-do="archive" data-id="${esc(r.id)}" data-name="${esc(r.title)}">Archive</button>`);
+            if (can.reject.includes(r.status))       btns.push(`<button type="button" class="btn btn-danger" data-action="report-act" data-do="reject" data-id="${esc(r.id)}" data-name="${esc(r.title)}"><i class="fas fa-ban" aria-hidden="true"></i> Reject</button>`);
+            $('#modal-footer') && $('#modal-footer').remove();
+            const foot = document.createElement('div');
+            foot.id = 'modal-footer'; foot.className = 'flex flex-wrap justify-end gap-2 px-6 py-4 border-t border-gray-700';
+            foot.innerHTML = `<button type="button" class="btn btn-ghost" data-modal-close>Close</button>${btns.join('')}`;
+            dlg.appendChild(foot);
+        } catch (e) { if (modal) $('#modal-body').innerHTML = errorBox(e.message); }
+    }
+
+    // ── Actions ──────────────────────────────────────────────────────────────
+    async function reloadAfterChange() {
+        closeModal();
+        if (current === 'inbox') inbox(); else if (LISTS[current]) loadList(current); else if (current === 'overview') overview(); else payments();
+        refreshBadges();
+    }
+    async function run(btn, fn) {
+        if (btn) btn.disabled = true;
+        try { await fn(); }
+        catch (e) { toast(e.message, 'error'); }
+        finally { if (btn && btn.isConnected) btn.disabled = false; }
+    }
+    const ACTIONS = {
+        logout: () => PTJO.logout(),
+        refresh: () => show(true),
+        page: btn => { ST[current].page = Math.max(1, Number(btn.dataset.page)); VIEWS[current](); window.scrollTo(0, 0); },
+        'pay-view': btn => { ST.payments.view = btn.dataset.view; ST.payments.page = 1; payments(); },
+        'inbox-tab': btn => { ST.inbox.status = btn.dataset.status; ST.inbox.page = 1; inbox(); },
+        'user-open': btn => openUser(btn.dataset.id),
+        'bounty-open': btn => openBounty(btn.dataset.id),
+        'eng-open': btn => openEngagement(btn.dataset.id),
+        'report-open': btn => openReport(btn.dataset.id),
+        'msg-toggle': btn => {
+            const p = btn.closest('article').querySelector('[data-msg]');
+            const open = p.classList.toggle('clamp-3') === false;
+            btn.textContent = open ? 'Collapse' : 'Read full message';
+        },
+        'msg-status': btn => run(btn, async () => {
+            await must(PTJO.admin.setMessageStatus(btn.dataset.id, btn.dataset.status));
+            toast('Message marked ' + btn.dataset.status + '.', 'success');
+            inbox(); refreshBadges();
+        }),
+        'user-suspend': btn => run(btn, async () => {
+            const reason = await confirmDialog({ title: 'Suspend this account?', message: `<strong>${esc(btn.dataset.name)}</strong> will be signed out and unable to log in until you reactivate the account.`, confirmText: 'Suspend account', reasonLabel: 'Reason' });
+            if (reason === null) return;
+            await must(PTJO.admin.userAction(btn.dataset.id, 'suspend', reason));
+            toast('Account suspended.', 'success'); reloadAfterChange();
+        }),
+        'user-activate': btn => run(btn, async () => {
+            await must(PTJO.admin.userAction(btn.dataset.id, 'activate', ''));
+            toast('Account reactivated.', 'success'); reloadAfterChange();
+        }),
+        'bounty-cancel': btn => run(btn, async () => {
+            const reason = await confirmDialog({ title: 'Cancel this bounty?', message: `<strong>${esc(btn.dataset.name)}</strong> will be closed and the customer is notified. Pending applicants are rejected.`, confirmText: 'Cancel bounty', reasonLabel: 'Reason shown to the customer' });
+            if (reason === null) return;
+            await must(PTJO.admin.cancelBounty(btn.dataset.id, reason));
+            toast('Bounty cancelled.', 'success'); reloadAfterChange();
+        }),
+        'eng-cancel': btn => run(btn, async () => {
+            const reason = await confirmDialog({ title: 'Cancel this engagement?', message: `<strong>${esc(btn.dataset.name)}</strong> will be closed <strong>without payment</strong> and both the customer and the pentester are notified.`, confirmText: 'Cancel engagement', reasonLabel: 'Reason shown to both people' });
+            if (reason === null) return;
+            await must(PTJO.admin.cancelEngagement(btn.dataset.id, reason));
+            toast('Engagement cancelled.', 'success'); reloadAfterChange();
+        }),
+        'report-act': btn => run(btn, async () => {
+            const act = btn.dataset.do, name = btn.dataset.name;
+            let note = '';
+            if (act === 'reject') {
+                note = await confirmDialog({ title: 'Reject this report?', message: `<strong>${esc(name)}</strong> will be marked rejected and both the pentester and the customer are notified.`, confirmText: 'Reject report', reasonLabel: 'Reason', reasonRequired: true });
+            } else if (act === 'archive') {
+                note = await confirmDialog({ title: 'Archive this report?', message: `<strong>${esc(name)}</strong> will be archived.`, confirmText: 'Archive', danger: false, reasonLabel: 'Note' });
+            } else {
+                note = '';
+            }
+            if (note === null) return;
+            await must(PTJO.admin.reportAction(btn.dataset.id, act, note));
+            toast('Report updated.', 'success'); reloadAfterChange();
+        })
+    };
+
+    document.addEventListener('click', e => {
+        const closer = e.target.closest('[data-modal-close]');
+        if (closer || e.target.matches('[data-modal-backdrop]')) { closeModal(); return; }
+        const btn = e.target.closest('[data-action]');
+        if (btn && ACTIONS[btn.dataset.action]) { e.preventDefault(); ACTIONS[btn.dataset.action](btn); }
+    });
+
+    // Filters: selects apply immediately, search boxes after a short pause.
+    let timer = null;
+    function applyFilter(el) {
+        const S = ST[current]; if (!S) return;
+        S[el.dataset.filter] = el.value.trim(); S.page = 1;
+        if (current === 'inbox') inbox(); else loadList(current);
+    }
+    document.addEventListener('input', e => {
+        const el = e.target.closest('[data-filter]'); if (!el) return;
+        clearTimeout(timer);
+        if (el.tagName === 'SELECT') applyFilter(el); else timer = setTimeout(() => applyFilter(el), 300);
+    });
+
+    const VIEWS = {
+        overview, payments, inbox,
+        users: () => listView('users'), bounties: () => listView('bounties'), engagements: () => listView('engagements'),
+        reports: () => listView('reports'), audit: () => listView('audit')
+    };
+
+    // ── Boot ─────────────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', async () => {
+        const session = await PTJO.init('admin');
+        if (!session || session.user.role !== 'admin') return;   // init() already redirected
+        const me = $('#me-email'); me.textContent = session.user.email; me.title = session.user.email;
+        buildNav();
+        window.addEventListener('hashchange', () => show(false));
+        show(false);
+        setInterval(() => { if (!document.hidden) refreshBadges(); }, 60000);
+    });
+})();
+</script>
 </body>
 </html>

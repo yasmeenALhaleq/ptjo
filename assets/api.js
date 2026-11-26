@@ -211,6 +211,36 @@
       },
     },
 
+    // ── Admin API (role 'admin' only — every endpoint answers 403 otherwise) ──
+
+    admin: {
+      async stats()                  { return get('admin/stats.php'); },
+      async users(params)            { return get('admin/users.php', params || {}); },
+      async user(id)                 { return get('admin/users.php', { id }); },
+      async userAction(userId, action, reason) {
+        return post('admin/users.php', { user_id: userId, action, reason: reason || '' });
+      },
+      async bounties(params)         { return get('admin/bounties.php', params || {}); },
+      async cancelBounty(id, reason) {
+        return post('admin/bounties.php', { bounty_id: id, action: 'cancel', reason: reason || '' });
+      },
+      async engagements(params)      { return get('admin/engagements.php', params || {}); },
+      async cancelEngagement(id, reason) {
+        return post('admin/engagements.php', { engagement_id: id, action: 'cancel', reason: reason || '' });
+      },
+      async reports(params)          { return get('admin/reports.php', params || {}); },
+      async report(id)               { return get('admin/reports.php', { id }); },
+      /** action: 'under_review' | 'reject' | 'archive' */
+      async reportAction(id, action, note) {
+        return post('admin/reports.php', { report_id: id, action, note: note || '' });
+      },
+      async transactions(params)     { return get('admin/transactions.php', params || {}); },
+      async messages(params)         { return get('admin/messages.php', params || {}); },
+      /** status: 'new' | 'reviewed' | 'resolved' */
+      async setMessageStatus(id, status) { return post('admin/messages.php', { id, status }); },
+      async audit(params)            { return get('admin/audit.php', params || {}); },
+    },
+
     // ── UI helpers ────────────────────────────────────────────────────────────
 
     /** Show a non-blocking toast message */

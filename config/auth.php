@@ -11,8 +11,16 @@ if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.cookie_httponly', '1');
     ini_set('session.cookie_samesite', 'Strict');
     ini_set('session.use_strict_mode', '1');
-    // Set cookie_secure to 1 in production (HTTPS only)
-    // ini_set('session.cookie_secure', '1');
+    // Live site: send the session cookie over HTTPS only. Switched on automatically
+    // when the request arrived over HTTPS (directly or via a TLS-terminating proxy),
+    // or forced with the PTJO_COOKIE_SECURE=1 environment variable. Plain-HTTP local
+    // development keeps working because the flag stays off there.
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+            || getenv('PTJO_COOKIE_SECURE') === '1';
+    if ($isHttps) {
+        ini_set('session.cookie_secure', '1');
+    }
     session_start();
 }
 
@@ -42,7 +50,29 @@ function csrf_verify(): void
 // ── Auth guards ────────────────────────────────────────────────────────────────
 function current_user(): ?array
 {
-    return $_SESSION['user'] ?? null;
+    static $verified = false;
+
+    $user = $_SESSION['user'] ?? null;
+    if ($user === null || $verified) {
+        return $user;
+    }
+
+    // The session only remembers who logged in. Re-check the account once per
+    // request so an admin suspending a user (or changing a role) takes effect
+    // immediately instead of when the session happens to expire.
+    $st = db()->prepare('SELECT role, is_active FROM users WHERE id = ? LIMIT 1');
+    $st->execute([$user['id'] ?? '']);
+    $row = $st->fetch();
+
+    if (!$row || !(bool)$row['is_active']) {
+        unset($_SESSION['user']);
+        return null;
+    }
+    if ($row['role'] !== ($user['role'] ?? null)) {
+        $_SESSION['user']['role'] = $user['role'] = $row['role'];
+    }
+    $verified = true;
+    return $user;
 }
 
 function require_auth(): array

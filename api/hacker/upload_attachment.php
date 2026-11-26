@@ -51,9 +51,17 @@ if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0755, true);
 }
 
-$ext         = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
-$safeExt     = preg_replace('/[^a-z0-9]/', '', $ext);
-$storageKey  = bin2hex(random_bytes(16)) . ($safeExt ? '.' . $safeExt : '');
+// The stored extension comes from the verified MIME type, never from the
+// client-supplied file name. Otherwise a text file named "x.php" would be saved
+// as an executable script inside the web root.
+$extByMime = [
+    'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp',
+    'application/pdf' => 'pdf', 'text/plain' => 'txt', 'text/csv' => 'csv',
+    'application/zip' => 'zip', 'application/x-zip-compressed' => 'zip',
+    'application/json' => 'json',
+];
+$safeExt     = $extByMime[$mime] ?? 'bin';
+$storageKey  = bin2hex(random_bytes(16)) . '.' . $safeExt;
 $destPath    = $uploadDir . $storageKey;
 
 if (!move_uploaded_file($file['tmp_name'], $destPath)) {

@@ -66,7 +66,7 @@ audit('login', 'users', $user['id']);
 $base = '../';
 match ($user['role']) {
     'hacker' => header('Location: ' . $base . 'Hacker_Dashboard/HackerDashboard.html'),
-    'admin'  => header('Location: ' . $base . 'index.html'),
+    'admin'  => header('Location: ' . $base . 'AD_Page/AD.html'),
     default  => header('Location: ' . $base . 'Customer_Dashboard/Customer_Dashboard.html'),
 };
 exit;

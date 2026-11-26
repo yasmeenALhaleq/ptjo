@@ -51,7 +51,7 @@
         if (dBtn) {
             dBtn.href = role === 'hacker'
                 ? root + 'Hacker_Dashboard/HackerDashboard.html'
-                : root + 'Customer_Dashboard/Customer_Dashboard.html';
+                : (role === 'admin' ? root + 'AD_Page/AD.html' : root + 'Customer_Dashboard/Customer_Dashboard.html');
             dBtn.classList.remove('hidden');
         }
 
