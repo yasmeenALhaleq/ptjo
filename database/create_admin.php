@@ -11,6 +11,11 @@
  *   Non-interactive (CI, Docker, provisioning scripts):
  *     PTJO_ADMIN_EMAIL=you@example.com PTJO_ADMIN_PASSWORD='...' php database/create_admin.php
  *
+ *   No terminal on the host (Hostinger shared hosting)? Run it on your own PC with
+ *   --sql: it asks for the e-mail and password, connects to nothing, and prints an
+ *   INSERT statement to paste into phpMyAdmin:
+ *     php database/create_admin.php --sql
+ *
  * Uses the same DB_HOST / DB_PORT / DB_NAME / DB_USER / DB_PASS settings as the
  * site (config/db.php), so point those at the database you want the admin in.
  *
@@ -79,17 +84,26 @@ function password_problems(string $pw): array
     return $p;
 }
 
+// --sql: don't touch any database. Print an INSERT statement (with the password
+// already hashed) to paste into phpMyAdmin on a host where you have no terminal,
+// e.g. Hostinger shared hosting. The password never leaves this machine.
+$sqlMode = in_array('--sql', $argv ?? [], true);
+
 // ── Connect ──────────────────────────────────────────────────────────────────
-try {
-    $pdo = new PDO(
-        sprintf('mysql:host=%s;port=%s;dbname=%s;charset=%s', DB_HOST, DB_PORT, DB_NAME, DB_CHARSET),
-        DB_USER, DB_PASS,
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
-    );
-} catch (PDOException $e) {
-    fail('could not connect to database "' . DB_NAME . '" at ' . DB_HOST . ':' . DB_PORT . ' as ' . DB_USER
-       . ' — ' . $e->getMessage() . PHP_EOL
-       . 'Start MySQL, import database/schema.mysql.sql, or set DB_HOST / DB_PORT / DB_NAME / DB_USER / DB_PASS.');
+$pdo = null;
+if (!$sqlMode) {
+    try {
+        $pdo = new PDO(
+            sprintf('mysql:host=%s;port=%s;dbname=%s;charset=%s', DB_HOST, DB_PORT, DB_NAME, DB_CHARSET),
+            DB_USER, DB_PASS,
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+        );
+    } catch (PDOException $e) {
+        fail('could not connect to database "' . DB_NAME . '" at ' . DB_HOST . ':' . DB_PORT . ' as ' . DB_USER
+           . ' — ' . $e->getMessage() . PHP_EOL
+           . 'Start MySQL, import database/schema.mysql.sql, or set DB_HOST / DB_PORT / DB_NAME / DB_USER / DB_PASS'
+           . ' (or config/db.local.php).');
+    }
 }
 
 // ── Collect input ────────────────────────────────────────────────────────────
@@ -100,9 +114,12 @@ $batch    = ($envEmail !== false && $envEmail !== '' && $envPass !== false && $e
 $email = $batch ? trim($envEmail) : ask('Admin e-mail: ');
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('that is not a valid e-mail address.');
 
-$st = $pdo->prepare('SELECT id, role FROM users WHERE email = ? LIMIT 1');
-$st->execute([$email]);
-$existing = $st->fetch();
+$existing = false;
+if ($pdo) {
+    $st = $pdo->prepare('SELECT id, role FROM users WHERE email = ? LIMIT 1');
+    $st->execute([$email]);
+    $existing = $st->fetch();
+}
 
 if ($existing && $existing['role'] !== 'admin') {
     fail($email . ' is already registered as a ' . $existing['role'] . '. Use a different e-mail for the admin.');
@@ -124,6 +141,19 @@ $problems = password_problems($password);
 if ($problems) fail('the password needs ' . implode(', ', $problems) . '.');
 
 $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+
+if ($sqlMode) {
+    $q = fn(string $s): string => "'" . str_replace(['\\', "'"], ['\\\\', "''"], $s) . "'";
+    out('');
+    out('-- Paste into phpMyAdmin → your database → SQL tab, then press Go.');
+    out('-- Creates the admin account (the password is stored only as a bcrypt hash).');
+    out('INSERT INTO users (email, password_hash, role, is_active)');
+    out('VALUES (' . $q($email) . ', ' . $q($hash) . ", 'admin', 1);");
+    out('');
+    out('-- To reset the password of an admin that already exists, use this instead:');
+    out('-- UPDATE users SET password_hash = ' . $q($hash) . ', is_active = 1 WHERE email = ' . $q($email) . " AND role = 'admin';");
+    exit(0);
+}
 
 // ── Write ────────────────────────────────────────────────────────────────────
 if ($existing) {

@@ -142,3 +142,16 @@ Password rules: 12+ characters with upper-case, lower-case, a digit and a symbol
 - **Seed data.** `database/seed.mysql.sql` contains demo users, wallets and reports (the demo accounts have unusable placeholder passwords). On a real site keep only the `service_offerings` rows.
 - **`.htaccess`.** The root `.htaccess` hides `.git`, `config/`, `database/`, SQL / Markdown / YAML files and directory listings, and `uploads/.htaccess` stops scripts running from the upload folders. Your host must allow `.htaccess` overrides (`AllowOverride All`; XAMPP does by default). On nginx, add the equivalent `location` rules.
 - **Suspensions** take effect immediately: a suspended user is signed out on their next request.
+
+## Deploying on Hostinger (shared hosting / hPanel)
+
+Shared hosting has no Docker and no terminal-only tools, so everything below is done from hPanel and phpMyAdmin.
+
+1. **PHP and HTTPS.** In hPanel choose PHP **8.2** (8.1 is the minimum; the code uses `never` return types) with the `pdo_mysql` and `fileinfo` extensions, install the free SSL certificate and turn on **Force HTTPS**.
+2. **Database.** *Databases → MySQL Databases*: create a database and a user. Hostinger prefixes both names (for example `u123456789_ptjo`); note them and the password.
+3. **Tables.** Open phpMyAdmin for that database → **Import**, and import, in this order, `database/schema.mysql.sql` then `database/seed.production.sql`. Do **not** import `seed.mysql.sql` (demo data) and do not use `db-init.php`.
+4. **Code.** Either connect the GitHub repo in hPanel (*Advanced → Git*, branch `main`, deploy into `public_html`, which must be empty for the first deploy) or upload the files with File Manager / FTP. Deploy at the **root of a domain or subdomain**, not in a sub-folder: avatar URLs are stored as `/uploads/...`.
+5. **Database credentials.** In File Manager copy `config/db.local.example.php` to `config/db.local.php` and put your database name, user and password in it. That file is git-ignored and `.htaccess` hides the `config/` folder, so the password never goes to GitHub or the web.
+6. **Admin account.** On your own computer run `php database/create_admin.php --sql`, type the e-mail and password (hidden), and paste the `INSERT` it prints into phpMyAdmin → SQL → Go. The password is stored only as a hash.
+7. **Clean up.** Delete `db-init.php` and `db-test.php` from the server (they answer 404 remotely, but there is no reason to keep them), and the uploaded `.zip` / `.docx` files if they were deployed too.
+8. **Check.** Open `https://your-domain/LogIn/Login.html`, sign in with the admin account — you land on `AD_Page/AD.html` — then sign up a test customer, post a bounty, and send a message through Contact Us to see it in the admin Inbox.
