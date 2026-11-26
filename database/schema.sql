@@ -312,6 +312,21 @@ CREATE TABLE notifications (
 
 CREATE INDEX idx_notifications_user_unread ON notifications (user_id) WHERE read_at IS NULL;
 
+CREATE TABLE contact_requests (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    full_name   TEXT NOT NULL,
+    email       TEXT NOT NULL,
+    subject     TEXT NOT NULL,
+    message     TEXT NOT NULL,
+    source_page TEXT,
+    status      TEXT NOT NULL DEFAULT 'new',
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_contact_requests_email ON contact_requests (email);
+CREATE INDEX idx_contact_requests_status ON contact_requests (status);
+
 -- ── Hacker profile: skills, tools, languages (normalized) ──────────────────
 CREATE TABLE hacker_skills (
     hacker_id   UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,

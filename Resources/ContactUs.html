@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PTjo — Contact Us</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-900 text-gray-200 font-sans">
+    <nav class="bg-gray-800 border-b border-teal-600/30">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <a href="../index.html" class="text-2xl font-extrabold text-teal-400 tracking-wider">PTjo</a>
+            <div class="flex flex-wrap items-center gap-4 text-sm text-gray-300">
+                <a href="../index.html" class="hover:text-teal-400">Home</a>
+                <a href="../Industries/index.html" class="hover:text-teal-400">Industries</a>
+                <a href="ContactUs.html" class="text-teal-400">Contact Us</a>
+                <a href="Support.html" class="hover:text-teal-400">Support</a>
+                <a href="../Legal/PrivacyPolicy.html" class="hover:text-teal-400">Privacy Policy</a>
+                <a href="../Legal/TermsOfService.html" class="hover:text-teal-400">Terms of Service</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4 py-10">
+        <div class="space-y-8">
+            <section class="bg-gray-800 border border-gray-700 rounded-3xl p-8">
+                <div class="space-y-4">
+                    <h1 class="text-4xl font-extrabold text-white">Contact Us</h1>
+                    <p class="text-gray-400 text-lg">Need help with a security engagement, platform access, or legal question? Send us a message and our support team will respond within one business day.</p>
+                </div>
+            </section>
+
+            <div class="grid lg:grid-cols-2 gap-6">
+                <section class="bg-gray-800 border border-gray-700 rounded-3xl p-8 space-y-6">
+                    <div class="space-y-3">
+                        <h2 class="text-2xl font-bold text-white">How to reach us</h2>
+                        <p class="text-gray-400">Use the form to submit a full request. We store every message securely in the platform database so teams can track and resolve it efficiently.</p>
+                    </div>
+                    <div class="space-y-3 text-sm text-gray-400">
+                        <div>
+                            <p class="font-semibold text-white">Email</p>
+                            <p>support@ptjo.example</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-white">Phone</p>
+                            <p>+1 (800) 555-0124</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-white">Business hours</p>
+                            <p>Monday - Friday, 9:00 AM - 6:00 PM UTC</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-900 border border-gray-700 rounded-2xl p-5">
+                        <p class="text-sm text-gray-400">Need legal or privacy details?</p>
+                        <div class="flex flex-col gap-2 mt-3 text-sm text-teal-300">
+                            <a href="../Legal/PrivacyPolicy.html" class="hover:text-teal-400">View our Privacy Policy</a>
+                            <a href="../Legal/TermsOfService.html" class="hover:text-teal-400">View our Terms of Service</a>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-gray-800 border border-gray-700 rounded-3xl p-8">
+                    <h2 class="text-2xl font-bold text-white mb-4">Send a message</h2>
+                    <form id="contact-form" class="space-y-4">
+                        <div>
+                            <label for="full-name" class="block text-sm font-medium text-gray-300">Full Name</label>
+                            <input id="full-name" name="name" type="text" required class="mt-2 w-full rounded-2xl bg-gray-900 border border-gray-700 px-4 py-3 text-gray-100 focus:border-teal-400 focus:outline-none" />
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-300">Email Address</label>
+                            <input id="email" name="email" type="email" required class="mt-2 w-full rounded-2xl bg-gray-900 border border-gray-700 px-4 py-3 text-gray-100 focus:border-teal-400 focus:outline-none" />
+                        </div>
+                        <div>
+                            <label for="subject" class="block text-sm font-medium text-gray-300">Subject</label>
+                            <input id="subject" name="subject" type="text" required class="mt-2 w-full rounded-2xl bg-gray-900 border border-gray-700 px-4 py-3 text-gray-100 focus:border-teal-400 focus:outline-none" />
+                        </div>
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-gray-300">Message</label>
+                            <textarea id="message" name="message" rows="6" required class="mt-2 w-full rounded-2xl bg-gray-900 border border-gray-700 px-4 py-3 text-gray-100 focus:border-teal-400 focus:outline-none"></textarea>
+                        </div>
+                        <input type="hidden" name="source_page" value="Contact Us" />
+                        <div class="space-y-3">
+                            <button type="submit" class="w-full rounded-2xl bg-teal-500 px-6 py-3 text-white font-semibold transition hover:bg-teal-400">Submit request</button>
+                            <p id="contact-status" class="text-sm text-gray-400"></p>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <section class="bg-gray-800 border border-gray-700 rounded-3xl p-8">
+                <h2 class="text-2xl font-bold text-white">Why use the PTjo contact form?</h2>
+                <ul class="mt-4 space-y-3 text-gray-400 list-disc list-inside">
+                    <li>All submissions are recorded in the platform database for security, audit, and follow-up.</li>
+                    <li>Your request is routed to the right team: support, sales, or customer success.</li>
+                    <li>We keep your message secure and only use it to improve your experience.</li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('contact-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const statusEl = document.getElementById('contact-status');
+            statusEl.textContent = 'Sending your message...';
+            const form = event.target;
+            const data = new FormData(form);
+
+            try {
+                const response = await fetch('../api/contact_submit.php', {
+                    method: 'POST',
+                    body: data
+                });
+
+                const result = await response.json();
+                if (!result.ok) {
+                    throw new Error(result.error || 'Unable to send message.');
+                }
+
+                statusEl.classList.remove('text-red-400');
+                statusEl.classList.add('text-teal-300');
+                statusEl.textContent = 'Thank you! Your request has been submitted successfully.';
+                form.reset();
+            } catch (err) {
+                statusEl.classList.remove('text-teal-300');
+                statusEl.classList.add('text-red-400');
+                statusEl.textContent = err.message;
+            }
+        });
+    </script>
+</body>
+
+</html>
